@@ -2,11 +2,12 @@ import React, { FC } from "react";
 import {
   StyleProp,
   StyleSheet,
+  TouchableNativeFeedback,
   TouchableOpacity,
   View,
   ViewStyle,
 } from "react-native";
-import { Plus, Trash2 } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import { colors } from "@theme";
 import { IProduct } from "@constants/types";
 import { Margin } from "../layout/layout";
@@ -30,13 +31,11 @@ export interface Props {
   quantity?: number;
   subtitle?: string;
   originalPrice?: number;
-  showRemoveAction?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   onAddToCart?: () => void;
   onIncrement?: () => void;
   onDecrement?: () => void;
-  onRemove?: () => void;
 }
 
 const getProductImage = (product: IProduct) =>
@@ -49,12 +48,10 @@ export const ItemCard: FC<Props> = ({
   onAddToCart,
   onIncrement,
   onDecrement,
-  onRemove,
   variant = "catalog",
   quantity,
   subtitle,
   originalPrice,
-  showRemoveAction = true,
   style,
   index,
 }) => {
@@ -83,18 +80,9 @@ export const ItemCard: FC<Props> = ({
           activeOpacity={0.92}
           disabled={!onPress}
           onPress={onPress}
-          style={[
-            styles.cartRow,
-            showRemoveAction ? styles.cartRowWithRemove : null,
-            style,
-          ]}
+          style={[styles.cartRow, style]}
         >
-          <View
-            style={[
-              styles.cartContent,
-              showRemoveAction ? styles.cartContentWithRemove : null,
-            ]}
-          >
+          <View style={styles.cartContent}>
             <Image
               style={styles.cartImage}
               source={{ uri: getProductImage(product) }}
@@ -129,87 +117,70 @@ export const ItemCard: FC<Props> = ({
               style={styles.quantitySelector}
             />
           </View>
-
-          {showRemoveAction ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={t("accessibility.removeProductFromCart", {
-                productName: product.name,
-              })}
-              activeOpacity={0.8}
-              onPress={onRemove}
-              style={styles.removeAction}
-            >
-              <Trash2
-                width={25}
-                height={25}
-                strokeWidth={2.4}
-                color={colors.white}
-              />
-            </TouchableOpacity>
-          ) : null}
         </TouchableOpacity>
       );
     }
 
     return (
-      <View
-        style={[
-          styles.catalogCard,
-          !isAvailable ? styles.disabledCatalogCard : null,
-          style,
-        ]}
-        key={product.id + index}
-      >
-        <View style={styles.catalogImageWrap}>
-          <Image
-            style={styles.catalogImage}
-            source={{ uri: getProductImage(product) }}
-          />
-        </View>
+      <TouchableNativeFeedback onPress={onPress}>
+        <View
+          style={[
+            styles.catalogCard,
+            !isAvailable ? styles.disabledCatalogCard : null,
+            style,
+          ]}
+          key={product.id + index}
+        >
+          <View style={styles.catalogImageWrap}>
+            <Image
+              style={styles.catalogImage}
+              source={{ uri: getProductImage(product) }}
+            />
+          </View>
 
-        <View style={styles.catalogBody}>
-          <Text bold style={styles.catalogName} numberOfLines={1}>
-            {product.name}
-          </Text>
-          <Text size={12} color={colors.textGrey} numberOfLines={1}>
-            {productSubtitle ||
-              (isAvailable
-                ? t("common.freshGroceries")
-                : t("common.outOfStock"))}
-          </Text>
-
-          <View style={styles.catalogFooter}>
-            <Text bold style={styles.catalogPrice}>
-              {formatPrice(product.price, currencySymbol)}
+          <View style={styles.catalogBody}>
+            <Text bold style={styles.catalogName} numberOfLines={1}>
+              {product.name}
             </Text>
-            {cartQuantity > 0 ? (
-              <ValueSelector
-                value={cartQuantity}
-                disabled={!isAvailable}
-                onIncrement={incrementProduct}
-                onDecrement={onDecrement}
-              />
-            ) : (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={t("accessibility.addProductToCart", {
-                  productName: product.name,
-                })}
-                activeOpacity={0.78}
-                disabled={!isAvailable}
-                onPress={incrementProduct}
-                style={[
-                  styles.addButton,
-                  !isAvailable ? styles.disabledAddButton : null,
-                ]}
-              >
-                <Plus width={14} height={14} color={colors.white} />
-              </TouchableOpacity>
-            )}
+            <Text size={12} color={colors.textGrey} numberOfLines={1}>
+              {productSubtitle ||
+                (isAvailable
+                  ? t("common.freshGroceries")
+                  : t("common.outOfStock"))}
+            </Text>
+
+            <View style={styles.catalogFooter}>
+              <Text bold style={styles.catalogPrice}>
+                {formatPrice(product.price, currencySymbol)}
+              </Text>
+              {cartQuantity > 0 ? (
+                <ValueSelector
+                  value={cartQuantity}
+                  disabled={!isAvailable}
+                  onIncrement={incrementProduct}
+                  onDecrement={onDecrement}
+                />
+              ) : (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={t("accessibility.addProductToCart", {
+                    productName: product.name,
+                  })}
+                  activeOpacity={0.78}
+                  disabled={!isAvailable}
+                  onPress={incrementProduct}
+                  style={[
+                    styles.addButton,
+                    !isAvailable ? styles.disabledAddButton : null,
+                  ]}
+                >
+                  <Plus width={14} height={14} color={colors.white} />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         </View>
-      </View>
+      </TouchableNativeFeedback>
     );
   }
 
@@ -369,9 +340,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "stretch",
   },
-  cartRowWithRemove: {
-    paddingRight: 0,
-  },
   cartContent: {
     flex: 1,
     minHeight: 122,
@@ -383,10 +351,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     zIndex: 1,
-  },
-  cartContentWithRemove: {
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
   },
   cartImage: {
     width: 86,
@@ -433,15 +397,6 @@ const styles = StyleSheet.create({
   },
   quantitySelector: {
     alignSelf: "flex-end",
-  },
-  removeAction: {
-    width: 64,
-    minHeight: 122,
-    backgroundColor: "#FF4848",
-    borderTopRightRadius: 24,
-    borderBottomRightRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
   },
   catalogTitleShimmer: {
     width: "82%",

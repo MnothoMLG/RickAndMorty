@@ -1,5 +1,6 @@
 import Toast from "react-native-toast-message";
 import { ToastConfig } from "@constants/types";
+export * from "./products";
 
 export const showToast = ({ type, message, title, topOffset }: ToastConfig) => {
   Toast.show({

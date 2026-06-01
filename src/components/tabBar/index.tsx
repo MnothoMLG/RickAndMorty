@@ -11,7 +11,7 @@ import { getCartTotal } from "@store/shop/selectors";
 import { useTranslation } from "@hooks";
 import { formatPrice } from "@util";
 
-const tabHeight = 104;
+const tabHeight = 94;
 
 export const CustomTabBar = ({ state, descriptors, navigation }: any) => {
   const isFocused = useIsFocused();
@@ -131,18 +131,9 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     paddingTop: 16,
     height: tabHeight,
-    shadowColor: "#000",
-    shadowOpacity: 0.6,
-    shadowOffset: {
-      width: 1,
-      height: 5,
-    },
     paddingHorizontal: 5,
-    elevation: 5,
     borderColor: colors.borderGrey,
     borderTopWidth: 1,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
   },
   padding: {
     backgroundColor: "white",

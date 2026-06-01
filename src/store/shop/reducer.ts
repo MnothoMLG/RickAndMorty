@@ -8,32 +8,16 @@ import {
   removeProductFromCart,
   setProducts,
 } from "./actions";
-import { CharsState } from "./types";
-import { EToastTypes, ICartItem, ICharacter } from "@constants/types";
-import { showToast } from "@util";
+import { GroceriesState } from "./types";
+import { ICartItem } from "@constants/types";
 
-const INITIAL_STATE: CharsState = {
-  characterList: [],
-  favourites: [],
+const INITIAL_STATE: GroceriesState = {
   products: [],
   cart: [],
-  info: {
-    count: 0,
-    pages: 0,
-  },
 };
 
 const normaliseQuantity = (quantity = 1) =>
   Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
-
-const standardCallBack = (
-  state: CharsState,
-  action: { type: string; payload: Partial<CharsState> },
-) => {
-  if (action.payload) {
-    return { ...state, ...action.payload };
-  }
-};
 
 export const cartReducer = createReducer(INITIAL_STATE, (builder) => {
   builder

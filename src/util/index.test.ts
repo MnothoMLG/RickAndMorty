@@ -1,69 +1,58 @@
-import { isFavourite } from './index';
-import { ICharacter } from '@constants/types';
+import {
+  filterProducts,
+  formatPrice,
+  getProductCategory,
+  getProductListData,
+} from "./index";
+import { IProduct } from "@constants/types";
 
-describe('isFavourite', () => {
-  const character1: ICharacter = {
-    id: 1,
-    name: 'Rick',
-    status: 'Alive',
-    species: 'Human',
-    type: '',
-    gender: 'Male',
-    origin: { name: '', url: '' },
-    location: { name: '', url: '' },
-    image: '',
-    episode: [],
-    url: '',
-    created: '',
-  };
-  const character2: ICharacter = {
-    id: 2,
-    name: 'Morty',
-    status: 'Alive',
-    species: 'Human',
-    type: '',
-    gender: 'Male',
-    origin: { name: '', url: '' },
-    location: { name: '', url: '' },
-    image: '',
-    episode: [],
-    url: '',
-    created: '',
-  };
-  const character3: ICharacter = {
-    id: 3,
-    name: 'Summer',
-    status: 'Alive',
-    species: 'Human',
-    type: '',
-    gender: 'Female',
-    origin: { name: '', url: '' },
-    location: { name: '', url: '' },
-    image: '',
-    episode: [],
-    url: '',
-    created: '',
-  };
+const apple: IProduct = {
+  id: 1,
+  name: "Apples",
+  price: 4.5,
+};
 
-  it('returns true if character is in favourites', () => {
-    const favourites = [character1, character2];
-    expect(isFavourite(character1, favourites)).toBe(true);
-    expect(isFavourite(character2, favourites)).toBe(true);
+const bread: IProduct = {
+  id: 2,
+  name: "Bread",
+  price: 18,
+};
+
+const milk: IProduct = {
+  id: 3,
+  name: "Milk",
+  price: 12,
+};
+
+describe("formatPrice", () => {
+  it("formats values with a spaced currency symbol by default", () => {
+    expect(formatPrice(12.5, "R")).toBe("R 12.50");
   });
 
-  it('returns false if character is not in favourites', () => {
-    const favourites = [character1, character2];
-    expect(isFavourite(character3, favourites)).toBe(false);
+  it("formats compact values without spacing", () => {
+    expect(formatPrice(12.5, "R", true)).toBe("R12.50");
+  });
+});
+
+describe("product utilities", () => {
+  it("gets product categories from known grocery names", () => {
+    expect(getProductCategory(apple)).toBe("produce");
+    expect(getProductCategory(bread)).toBe("bakery");
+    expect(getProductCategory(milk)).toBe("dairy");
   });
 
-  it('returns false if favourites is empty', () => {
-    const favourites: ICharacter[] = [];
-    expect(isFavourite(character1, favourites)).toBe(false);
+  it("filters products by category and search", () => {
+    expect(
+      filterProducts({
+        products: [apple, bread, milk],
+        category: "produce",
+        search: "app",
+      }),
+    ).toEqual([apple]);
   });
 
-  it('returns false if character id does not match any in favourites', () => {
-    const anotherCharacter: ICharacter = { ...character1, id: 99 };
-    const favourites = [character1, character2];
-    expect(isFavourite(anotherCharacter, favourites)).toBe(false);
+  it("returns placeholder rows while a product list is loading", () => {
+    expect(getProductListData([apple], true)).toHaveLength(10);
+    expect(getProductListData([apple], false)).toEqual([apple]);
   });
 });

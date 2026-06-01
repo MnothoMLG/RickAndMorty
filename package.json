@@ -1,5 +1,5 @@
 {
-  "name": "nu-money",
+  "name": "supa-shoppa",
   "version": "1.0.0",
   "main": "expo/AppEntry.js",
   "scripts": {
@@ -17,6 +17,7 @@
     "@react-navigation/native-stack": "^6.11.0",
     "@react-navigation/stack": "^6.4.1",
     "@reduxjs/toolkit": "^2.2.7",
+    "@tanstack/react-query": "^5.100.14",
     "axios": "^1.7.7",
     "expo": "~51.0.28",
     "expo-dev-client": "~4.0.29",

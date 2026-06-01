@@ -55,6 +55,18 @@ jest.mock("@store/shop/selectors", () => ({
   getCartTotal: jest.fn(),
 }));
 
+jest.mock("./components/healthCoach", () => {
+  const { Text: RNText, View } = require("react-native");
+
+  return {
+    HealthCoach: () => (
+      <View>
+        <RNText>AI Health Coach</RNText>
+      </View>
+    ),
+  };
+});
+
 jest.mock("@components", () => {
   const { Text: RNText, TouchableOpacity, View } = require("react-native");
 
@@ -71,6 +83,7 @@ jest.mock("@components", () => {
         {meta ? <RNText>{meta}</RNText> : null}
       </View>
     ),
+    Margin: ({ children }: any) => <View>{children}</View>,
     ItemCard: ({
       product,
       quantity,
@@ -149,6 +162,9 @@ describe("MyCart", () => {
     expect(getByText("Banana")).toBeTruthy();
     expect(getByText("Qty 2")).toBeTruthy();
     expect(getByText("Add R 3.70 more for free delivery")).toBeTruthy();
+    expect(getByText("AI Health Coach")).toBeTruthy();
+    expect(getByText("Payment Summary")).toBeTruthy();
+    expect(getByText("R 8.30")).toBeTruthy();
     expect(getByText("Proceed to Checkout")).toBeTruthy();
     expect(queryByText("Remove")).toBeNull();
 

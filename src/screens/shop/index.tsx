@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { FC, useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
@@ -7,7 +7,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { ChevronDown, MapPin } from "lucide-react-native";
+import {
+  Apple,
+  Beef,
+  ChevronDown,
+  MapPin,
+  Milk,
+  PackageSearch,
+  ShoppingBasket,
+  Wheat,
+} from "lucide-react-native";
+import { SvgProps } from "react-native-svg";
 import {
   Text as AppText,
   AppButton,
@@ -25,29 +35,101 @@ import {
   GET_PRODUCTS_LOADING_KEY,
 } from "@store/actions";
 import { getAllProducts } from "@store/shop/selectors";
-import { EButtonVariants, EToastTypes } from "@constants/types";
+import {
+  CATEGORY_OPTIONS,
+  CategoryOption,
+  EButtonVariants,
+  EToastTypes,
+  IProduct,
+  ProductCategory,
+  SEARCH_DEBOUNCE_MS,
+} from "@constants";
 import { colors } from "@theme";
-import { showToast } from "@util";
+import { filterProducts, getProductListData, showToast } from "@util";
+import { routes } from "@navigation/routes";
+import { useNavigation } from "@react-navigation/native";
+import { GenericMainStackScreenProps } from "@navigation/types";
 
 const Home = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const navigation = useNavigation<GenericMainStackScreenProps<routes.PDP>>();
   const loading = useLoading(GET_PRODUCTS_LOADING_KEY);
   const products = useSelector(getAllProducts);
-  const [search, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [selectedCategory, setSelectedCategory] =
+    useState<ProductCategory>("all");
+  const didMountSearch = useRef(false);
 
   useEffect(() => {
     dispatch(fetchProductsRequest());
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    if (!search) {
-      return products;
+  useEffect(() => {
+    if (!didMountSearch.current) {
+      didMountSearch.current = true;
+      setDebouncedSearch(searchQuery);
+      return;
     }
-    return products.filter((product) =>
-      product.name.toLowerCase().includes(search.toLowerCase()),
+
+    setSearchLoading(true);
+
+    const searchTimeout = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+      setSearchLoading(false);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(searchTimeout);
+  }, [searchQuery]);
+
+  const filteredProducts = useMemo(() => {
+    return filterProducts({
+      products,
+      search: debouncedSearch,
+      category: selectedCategory,
+    });
+  }, [products, debouncedSearch, selectedCategory]);
+
+  const isListLoading = loading || searchLoading;
+  const productListData = useMemo(
+    () => getProductListData(filteredProducts, isListLoading),
+    [filteredProducts, isListLoading],
+  );
+
+  const renderCategoryPill = ({ item }: { item: CategoryOption }) => {
+    const selected = item.key === selectedCategory;
+    const Icon = item.Icon;
+
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        activeOpacity={0.78}
+        onPress={() => setSelectedCategory(item.key)}
+        style={[
+          styles.categoryPill,
+          selected ? styles.categoryPillActive : null,
+        ]}
+      >
+        <Icon
+          width={16}
+          height={16}
+          strokeWidth={2.4}
+          color={selected ? colors.white : colors.primary}
+        />
+        <AppText
+          style={[
+            styles.categoryPillText,
+            selected ? styles.categoryPillTextActive : null,
+          ]}
+        >
+          {t(item.labelKey)}
+        </AppText>
+      </TouchableOpacity>
     );
-  }, [products, search]);
+  };
 
   const renderAddressCard = () => (
     <TouchableOpacity
@@ -56,8 +138,8 @@ const Home = () => {
       activeOpacity={0.78}
       onPress={() =>
         showToast({
-          title: "Coming soon",
-          message: "use this one for now :]",
+          title: t("shop.addressToastTitle"),
+          message: t("shop.addressToastMessage"),
           type: EToastTypes.SUCCESS,
         })
       }
@@ -89,7 +171,7 @@ const Home = () => {
         <Input
           search
           testID="search-input"
-          value={search}
+          value={searchQuery}
           placeholder={t("shop.search")}
           style={styles.searchInput}
           onClear={() => {
@@ -101,18 +183,30 @@ const Home = () => {
         />
       </View>
 
-      <FlatList
-        data={loading ? new Array(10) : filteredProducts}
+      <View style={styles.categoriesWrap}>
+        <FlatList
+          data={CATEGORY_OPTIONS}
+          horizontal
+          keyExtractor={(item) => item.key}
+          renderItem={renderCategoryPill}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesContent}
+        />
+        {searchLoading ? (
+          <AppText style={styles.searchingText}>{t("shop.searching")}</AppText>
+        ) : null}
+      </View>
+
+      <FlatList<IProduct | undefined>
+        data={productListData}
         style={styles.list}
         numColumns={2}
-        keyExtractor={(item, index) =>
-          loading ? String(index) : String(item.id)
-        }
+        keyExtractor={(item, index) => (item ? String(item.id) : String(index))}
         columnWrapperStyle={styles.productRow}
         contentContainerStyle={styles.items}
         showsVerticalScrollIndicator={false}
         renderItem={({ item, index }) =>
-          loading ? (
+          isListLoading || !item ? (
             <ItemCardPlaceholder style={styles.productCard} />
           ) : (
             <ItemCard
@@ -128,11 +222,15 @@ const Home = () => {
               onDecrement={() => {
                 dispatch(decrementProductInCart({ productId: item.id }));
               }}
+              onPress={() => {
+                console.log("Navigating to PDP for product:", item);
+                navigation.navigate(routes.PDP, { product: item });
+              }}
             />
           )
         }
         ListEmptyComponent={
-          !loading ? (
+          !isListLoading ? (
             <Center>
               <AppText mt={56} mb={22}>
                 {t("common.noResults")}
@@ -143,7 +241,7 @@ const Home = () => {
                 br={5}
                 style={styles.rfrsh}
                 onPress={() => dispatch(fetchProductsRequest())}
-                loading={loading}
+                loading={isListLoading}
               />
             </Center>
           ) : null
@@ -224,6 +322,45 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderColor: "#E9ECE4",
     backgroundColor: colors.white,
+  },
+  categoriesWrap: {
+    paddingBottom: 14,
+  },
+  categoriesContent: {
+    paddingHorizontal: 20,
+  },
+  categoryPill: {
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#E9ECE4",
+    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    marginRight: 10,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  categoryPillActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
+  },
+  categoryPillText: {
+    color: colors.primary,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "800",
+    marginLeft: 7,
+  },
+  categoryPillTextActive: {
+    color: colors.white,
+  },
+  searchingText: {
+    color: colors.grey70,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: "700",
+    paddingHorizontal: 20,
+    marginTop: 10,
   },
   items: {
     paddingHorizontal: 20,

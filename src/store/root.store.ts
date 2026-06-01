@@ -8,12 +8,10 @@ import sagas from "./root.saga";
 
 type RootState = ReturnType<typeof reducers>;
 
-const characterTransform = createTransform(
+const cartTransform = createTransform(
   (state: any, key) => {
     if (key === "cartReducer") {
-      // Keep persisted state focused on user-owned lists.
       return {
-        favourites: state.favourites ?? [],
         cart: state.cart ?? [],
       };
     }
@@ -27,7 +25,7 @@ const config: PersistConfig<RootState> = {
   storage: AsyncStorage,
   whitelist: ["cartReducer"],
   debug: true,
-  transforms: [characterTransform],
+  transforms: [cartTransform],
 };
 
 const sagaMiddleware = createSagaMiddleware();

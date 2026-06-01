@@ -16,10 +16,14 @@ import { getCartItems, getCartTotal } from "@store/shop/selectors";
 import { EToastTypes, ICartItem } from "@constants/types";
 import { useTranslation } from "@hooks";
 import { formatPrice, showToast } from "@util";
-import { EmptyCart } from "./empty";
-
-const CHECKOUT_MINIMUM = 5;
-const FREE_DELIVERY_THRESHOLD = 10;
+import { EmptyCart } from "./components/empty";
+import { PaymentSummary } from "./components/summary";
+import { HealthCoach } from "./components/healthCoach";
+import {
+  CHECKOUT_MINIMUM,
+  DELIVERY_FEE,
+  FREE_DELIVERY_THRESHOLD,
+} from "@constants";
 
 const MyCart = () => {
   const dispatch = useDispatch();
@@ -34,6 +38,8 @@ const MyCart = () => {
     0,
   );
   const freeDeliveryProgress = Math.min(cartTotal / FREE_DELIVERY_THRESHOLD, 1);
+  const deliveryDiscount =
+    cartTotal >= FREE_DELIVERY_THRESHOLD ? DELIVERY_FEE : 0;
   const currencySymbol = t("common.currencySymbol");
   const [activeRemoveProductId, setActiveRemoveProductId] = useState<
     number | null
@@ -116,26 +122,37 @@ const MyCart = () => {
             }
             ItemSeparatorComponent={() => <Margin mb={16} />}
             ListFooterComponent={
-              <View style={styles.freeDeliveryCard}>
-                <View style={styles.freeDeliveryHeader}>
-                  <Truck
-                    width={26}
-                    height={26}
-                    strokeWidth={2.6}
-                    color={colors.primary}
-                  />
-                  <Text ml={16} bold size={14}>
-                    {freeDeliveryMessage}
-                  </Text>
+              <View>
+                <HealthCoach cartItems={cartItems} />
+
+                <View style={styles.freeDeliveryCard}>
+                  <View style={styles.freeDeliveryHeader}>
+                    <Truck
+                      width={26}
+                      height={26}
+                      strokeWidth={2.6}
+                      color={colors.primary}
+                    />
+                    <Text ml={16} bold size={14}>
+                      {freeDeliveryMessage}
+                    </Text>
+                  </View>
+                  <View style={styles.progressTrack}>
+                    <View
+                      style={[
+                        styles.progressFill,
+                        { width: `${freeDeliveryProgress * 100}%` },
+                      ]}
+                    />
+                  </View>
                 </View>
-                <View style={styles.progressTrack}>
-                  <View
-                    style={[
-                      styles.progressFill,
-                      { width: `${freeDeliveryProgress * 100}%` },
-                    ]}
-                  />
-                </View>
+
+                <PaymentSummary
+                  subtotal={cartTotal}
+                  deliveryFee={DELIVERY_FEE}
+                  deliveryDiscount={deliveryDiscount}
+                  currencySymbol={currencySymbol}
+                />
               </View>
             }
           />
@@ -146,8 +163,8 @@ const MyCart = () => {
               activeOpacity={0.85}
               onPress={() =>
                 showToast({
-                  title: "That's all for today",
-                  message: "We got it from here",
+                  title: t("cart.checkoutToastTitle"),
+                  message: t("cart.checkoutToastMessage"),
                   type: EToastTypes.SUCCESS,
                 })
               }

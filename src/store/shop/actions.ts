@@ -1,6 +1,5 @@
-import { ICharacter, IProduct } from "@constants/types";
+import { IProduct } from "@constants/types";
 import { createAction } from "@reduxjs/toolkit";
-import { CharsState, IFetchPayload } from "./types";
 
 export const GET_PRODUCTS_LOADING_KEY = "@GROCERIES/GET_PRODUCTS";
 
