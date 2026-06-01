@@ -1,3 +1,3 @@
-export { default as HomeScreen } from './home';
-export { default as FavouritesScreen } from './favourites';
-export { default as CharacterDetailsScreen } from './details';
+export { default as ShopScreen } from "./shop";
+export { default as CartScreen } from "./cart";
+export { default as ProductDetailsScreen } from "./details";

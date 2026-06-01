@@ -1,6 +1,11 @@
-import { ICharacter } from '@constants/types';
+import { ICartItem, ICharacter, IProduct } from '@constants/types';
 
-export interface CharsState {
+export interface GroceriesState {
+  products: Array<IProduct>;
+  cart: Array<ICartItem>;
+}
+
+export interface CharsState extends GroceriesState {
   characterList: Array<ICharacter>;
   favourites: Array<ICharacter>;
   info?: Info;

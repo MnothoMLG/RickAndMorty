@@ -1,15 +1,16 @@
-import React, { FC } from 'react';
-import { Text } from '../text';
+import React, { FC } from "react";
+import { Text } from "../text";
 import {
   ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
   TouchableOpacityProps,
-} from 'react-native';
-import { colors } from '@theme';
-import { SvgProps } from 'react-native-svg';
-import { EButtonVariants } from '@constants/types';
-import * as Animatable from 'react-native-animatable';
+  ViewStyle,
+} from "react-native";
+import { colors } from "@theme";
+import { SvgProps } from "react-native-svg";
+import { EButtonVariants } from "@constants/types";
+import * as Animatable from "react-native-animatable";
 
 export interface AppButtonProps extends TouchableOpacityProps {
   label?: string;
@@ -33,66 +34,70 @@ export const AppButton: FC<AppButtonProps> = ({
   loading,
   textSize,
   textColor,
-  br,
+  br = 16,
   bold,
   rounded,
-  variant = 'primary',
+  variant = EButtonVariants.PRIMARY,
   disabled,
+  iconLeft: IconLeft,
+  iconRight: IconRight,
   ...props
 }) => {
-  const IconLeft = props.iconLeft;
-  const IconRight = props.iconRight;
   return (
     <TouchableOpacity
       style={[
         bodyStyle.base,
-        bodyStyle[variant],
+        variantBodyStyle[variant],
         fullWidth ? bodyStyle.fullWidth : null,
         style,
         { borderRadius: br || 0 },
         disabled ? bodyStyle.disabled : null,
-        props.iconRight && { justifyContent: 'space-between' },
+        IconRight && { justifyContent: "space-between" },
       ]}
       {...props}
       disabled={disabled || loading}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? colors.white : colors.primary}
-          size='small'
+          color={variant === "primary" ? colors.white : colors.primary}
+          size="small"
         />
       ) : label ? (
         <>
-          {props.iconLeft ? (
+          {IconLeft ? (
             <IconLeft
               color={
                 textColor ||
-                (variant === 'primary' ? colors.white : colors.primary)
+                (variant === EButtonVariants.PRIMARY
+                  ? colors.white
+                  : colors.primary)
               }
               width={19}
               height={19}
-              storeWidth={1}
+              strokeWidth={1}
             />
           ) : null}
           <Text
-            ml={props.iconLeft ? 8 : 0}
-            mr={props.iconRight ? 8 : 0}
-            color={textStyle[variant]}
-            size={textSize || 16}
+            ml={IconLeft ? 8 : 0}
+            mr={IconRight ? 8 : 0}
+            color={textColor || textStyle[variant]}
+            size={textSize || 14}
             bold={bold}
           >
             {label}
           </Text>
 
-          {props.iconRight ? (
+          {IconRight ? (
             <IconRight
               color={
                 textColor ||
-                (variant === 'primary' ? colors.white : colors.primary)
+                (variant === EButtonVariants.PRIMARY
+                  ? colors.white
+                  : colors.primary)
               }
               width={textSize || 19}
               height={19}
-              storeWidth={1}
+              strokeWidth={1}
             />
           ) : null}
         </>
@@ -102,28 +107,27 @@ export const AppButton: FC<AppButtonProps> = ({
     </TouchableOpacity>
   );
 };
-const textStyle = {
-  primary: colors.white,
-  secondary: colors.primary,
-  tertiary: colors.primary,
+const textStyle: Record<EButtonVariants, string> = {
+  [EButtonVariants.PRIMARY]: colors.white,
+  [EButtonVariants.SECONDARY]: colors.primary,
+  [EButtonVariants.TERTIARY]: colors.primary,
 };
 
 const bodyStyle = StyleSheet.create({
   base: {
     height: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "row",
+    borderRadius: 16,
   },
   primary: {
     backgroundColor: colors.primary,
   },
   tertiary: {
-    borderStyle: 'dashed',
-
+    borderStyle: "dashed",
     borderColor: colors.primary,
     borderWidth: 1,
-
     backgroundColor: colors.white,
   },
   secondary: {
@@ -133,13 +137,19 @@ const bodyStyle = StyleSheet.create({
     paddingHorizontal: 12,
   },
   fullWidth: {
-    width: '100%',
+    width: "100%",
   },
   disabled: {
     opacity: 0.5,
     backgroundColor: colors.primary,
   },
 });
+
+const variantBodyStyle: Record<EButtonVariants, ViewStyle> = {
+  [EButtonVariants.PRIMARY]: bodyStyle.primary,
+  [EButtonVariants.SECONDARY]: bodyStyle.secondary,
+  [EButtonVariants.TERTIARY]: bodyStyle.tertiary,
+};
 
 export const AnimatedButton =
   Animatable.createAnimatableComponent(TouchableOpacity);

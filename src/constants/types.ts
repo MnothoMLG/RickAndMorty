@@ -8,40 +8,38 @@ export interface IGenericResponse {
 }
 
 export enum EToastTypes {
-  ERROR = 'error',
-  SUCCESS = 'success',
+  ERROR = "error",
+  SUCCESS = "success",
 }
 
 export enum EButtonVariants {
-  PRIMARY = 'primary',
-  SECONDARY = 'secondary',
-  TERTIARY = 'tertiary',
+  PRIMARY = "primary",
+  SECONDARY = "secondary",
+  TERTIARY = "tertiary",
 }
 
 export interface ToastConfig {
   type: EToastTypes;
   message: string;
+  title?: string;
   description?: string;
   topOffset?: number;
 }
 
-export interface ICharacter {
+export interface IProduct {
   id: number;
   name: string;
-  status: string;
-  species: string;
-  type: string;
-  gender: string;
-  origin: {
-    name: string;
-    url: string;
-  };
-  location: {
-    name: string;
-    url: string;
-  };
-  image: string;
-  episode: string[];
-  url: string;
-  created: string;
+  price: number;
+  quantity_available?: number;
+  rating?: number;
+  originalPrice?: number;
+  category?: string;
+  description?: string;
+  image?: string;
+  unit?: string;
+}
+
+export interface ICartItem {
+  product: IProduct;
+  quantity: number;
 }

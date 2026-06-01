@@ -1,23 +1,71 @@
 {
   "common": {
-    "submit": "Submit",
+    "addToCart": "Add to cart",
+    "available": "Available",
+    "currencySymbol": "R",
+    "deleteShort": "Del",
     "email": "Email",
     "full_name": "Full Name",
+    "freshGroceries": "Fresh groceries",
+    "goBack": "Go back",
     "learnMore": "Learn More",
-    "refresh": "Refresh",
     "noResults": "Looks a bit empty here",
-    "wait": "Please wait...",
-    "Ok": "Proceed"
+    "oneItem": "1 item",
+    "outOfStock": "Out of stock",
+    "readyToday": "Ready today",
+    "refresh": "Refresh",
+    "remove": "Remove",
+    "submit": "Submit",
+    "checkout": "Checkout",
+    "Ok": "Proceed",
+    "wait": "Please wait..."
   },
-  "character": {
-    "name": "Name",
-    "status": "Status",
-    "gender": "Gender: {0}",
-    "species": "Species: {0}",
-    "details": "Character Details",
-    "location": "Location",
-    "origin": "Origin",
-    "search": "Search for a character",
-    "bio": "{0} has appeared in {1} episode{2} of the show"
+  "accessibility": {
+    "addProductToCart": "Add {productName} to cart",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "removeProductFromCart": "Remove {productName} from cart",
+    "selectDeliveryAddress": "Select delivery address"
+  },
+  "cart": {
+    "deliveryAddress": "Delivery Address",
+    "deliveryDistance": "2.5 km away from your location",
+    "deliveryLine": "22 Acacia Street, Noordwyk, GP 1687",
+    "deliveryTitle": "My Living Space Co.",
+    "emptyDescription": "Add groceries from the shop and they will appear here.",
+    "emptyTitle": "Your cart is empty",
+    "items": "Items",
+    "proceed": "Proceed to Checkout",
+    "proceedWithTotal": "Proceed to Checkout {total}",
+    "startShopping": "Start Shopping",
+    "freeDelivery": "🎉 You're eligible for FREE delivery!",
+    "freeDeliveryProgress": "Add {amount} more for free delivery",
+    "freeDeliveryUnlocked": "Free delivery unlocked",
+    "thresholdReached": "Your basket has reached R10.00 and delivery is on us!",
+    "topUp": "Add {amount} to checkout"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "availableCount": "{count} available",
+    "descriptionFallback": "{productName} is ready to add to your grocery basket.",
+    "loadError": "Sorry, we could not load products",
+    "loadErrorGeneric": "An error occurred getting data",
+    "price": "Price",
+    "search": "Search for groceries",
+    "stock": "Stock",
+    "thisProduct": "This product",
+    "unit": "Unit"
+  },
+  "shop": {
+    "deliverTo": "Deliver to",
+    "search": "Search for groceries"
+  },
+  "tabs": {
+    "cart": "My Cart",
+    "shop": "Shop"
+  },
+  "errors": {
+    "fallbackTitle": "Oops, something bad happened!",
+    "tryAgain": "Try again"
   }
 }

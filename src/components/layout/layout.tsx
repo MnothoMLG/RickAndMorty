@@ -8,12 +8,8 @@ export const Center: FC<ViewProps> = ({ children, style }) => (
   </View>
 );
 
-type flexAlign =
-  | 'flex-start'
-  | 'center'
-  | 'flex-end'
-  | 'space-between'
-  | 'space-around';
+type RowJustify = NonNullable<ViewStyle['justifyContent']>;
+type RowAlign = NonNullable<ViewStyle['alignItems']>;
 
 export function Margin({
   mb,
@@ -49,8 +45,8 @@ interface RowProps extends ViewProps {
   mb?: number;
   bg?: string;
   fullWidth?: boolean;
-  justify?: flexAlign;
-  align?: flexAlign;
+  justify?: RowJustify;
+  align?: RowAlign;
   flexWrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
 }
 

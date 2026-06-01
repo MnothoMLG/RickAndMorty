@@ -1,32 +1,40 @@
-import createSagaMiddleware from 'redux-saga';
-import { configureStore } from '@reduxjs/toolkit';
-import { persistStore, persistReducer } from 'redux-persist';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { reducers } from './root.reducer';
-import sagas from './root.saga';
+import createSagaMiddleware from "redux-saga";
+import { configureStore, type Reducer } from "@reduxjs/toolkit";
+import { createTransform, persistStore, persistReducer } from "redux-persist";
+import type { PersistConfig } from "redux-persist";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { reducers } from "./root.reducer";
+import sagas from "./root.saga";
 
-const config = {
-  key: 'root',
+type RootState = ReturnType<typeof reducers>;
+
+const characterTransform = createTransform(
+  (state: any, key) => {
+    if (key === "cartReducer") {
+      // Keep persisted state focused on user-owned lists.
+      return {
+        favourites: state.favourites ?? [],
+        cart: state.cart ?? [],
+      };
+    }
+    return state;
+  },
+  (state: any) => state,
+);
+
+const config: PersistConfig<RootState> = {
+  key: "root",
   storage: AsyncStorage,
-  whitelist: ['characterReducer'],
+  whitelist: ["cartReducer"],
   debug: true,
-  transforms: [
-    {
-      in: (state: any, key: string) => {
-        if (key === 'characterReducer') {
-          // Only persist the 'favourites' field
-          return { favourites: state.favourites };
-        }
-        return state;
-      },
-      out: (state: any, key: string) => state,
-      config: {},
-    },
-  ],
+  transforms: [characterTransform],
 };
 
 const sagaMiddleware = createSagaMiddleware();
-const persistedReducers = persistReducer(config, reducers);
+const persistedReducers = persistReducer<RootState>(
+  config,
+  reducers as Reducer<RootState>,
+);
 
 const store = configureStore({
   reducer: persistedReducers,

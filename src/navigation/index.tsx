@@ -1,15 +1,25 @@
 import React from 'react';
 import {
+  CommonActions,
   createNavigationContainerRef,
   NavigationContainer,
 } from '@react-navigation/native';
 import { MainStack } from './Main';
+import { MainStackParamList } from './types';
 
-const navigationRef = createNavigationContainerRef();
+const navigationRef = createNavigationContainerRef<MainStackParamList>();
 
-export function navigate(name: string, params?: any) {
+export function navigate<RouteName extends keyof MainStackParamList>(
+  name: RouteName,
+  params?: MainStackParamList[RouteName],
+) {
   if (navigationRef.isReady()) {
-    navigationRef.navigate(name, params);
+    navigationRef.dispatch(
+      CommonActions.navigate({
+        name: String(name),
+        params,
+      }),
+    );
   }
 }
 
